@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Vote, ShieldCheck, BarChart3, Fingerprint, Award, Landmark, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Badge } from '@/components/ui/badge';
 
 export default function Home() {
   const heroImg = PlaceHolderImages.find(img => img.id === 'hero-bg');
@@ -34,8 +35,8 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="relative w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-primary overflow-hidden">
+        {/* Hero Section - Reduced padding for better fit */}
+        <section className="relative w-full py-16 md:py-24 bg-primary overflow-hidden">
           <div className="absolute inset-0 opacity-20">
             <Image
               src={heroImg?.imageUrl || ''}
@@ -158,5 +159,3 @@ export default function Home() {
     </div>
   );
 }
-
-import { Badge } from '@/components/ui/badge';
