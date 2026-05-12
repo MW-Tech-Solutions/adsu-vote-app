@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useCollection, useFirestore } from '@/firebase';
@@ -5,14 +6,16 @@ import { collection, query, where } from 'firebase/firestore';
 import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { RefreshCw, Users, Award, Landmark, TrendingUp, CheckCircle2 } from 'lucide-react';
+import { RefreshCw, Users, Award, Landmark, TrendingUp, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { Bar, BarChart, XAxis, YAxis, ResponsiveContainer, Cell, Tooltip } from 'recharts';
 import { useState, useMemo } from 'react';
+import { useUser } from '@/firebase/auth/use-user';
 
 export default function ResultsPage() {
   const db = useFirestore();
+  const { userData, isAdmin } = useUser();
 
-  // 1. Fetch all elections to let admin/voter select one (for now picking the first active one)
+  // 1. Fetch all elections that are either active or completed
   const electionsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'elections'), where('status', 'in', ['active', 'completed']));
@@ -27,7 +30,7 @@ export default function ResultsPage() {
     return collection(db, 'elections', selectedElection.id, 'candidates');
   }, [db, selectedElection]);
 
-  const { data: candidates, loading: candidatesLoading } = useCollection(candidatesQuery);
+  const { data: allCandidates, loading: candidatesLoading } = useCollection(candidatesQuery);
 
   // 3. Fetch all votes for the selected election
   const votesQuery = useMemoFirebase(() => {
@@ -35,14 +38,26 @@ export default function ResultsPage() {
     return query(collection(db, 'votes'), where('electionId', '==', selectedElection.id));
   }, [db, selectedElection]);
 
-  const { data: votes, loading: votesLoading } = useCollection(votesQuery);
+  const { data: allVotes, loading: votesLoading } = useCollection(votesQuery);
 
-  // 4. Compute Results
+  // 4. Compute Results with Strict Scoping
   const results = useMemo(() => {
-    if (!candidates || !votes) return [];
+    if (!allCandidates || !allVotes || !userData) return [];
+
+    // Filter candidates based on user scope if not admin
+    const filteredCandidates = allCandidates.filter(c => {
+      if (isAdmin) return true;
+      if (selectedElection?.type === 'dean') return c.facultyId === userData.facultyId;
+      if (selectedElection?.type === 'hod') return c.departmentId === userData.departmentId;
+      return true;
+    });
+
+    // Filter votes to match the scoped candidates
+    const candidateIds = new Set(filteredCandidates.map(c => c.id));
+    const scopedVotes = allVotes.filter(v => candidateIds.has(v.candidateId));
 
     const tally: Record<string, number> = {};
-    votes.forEach(vote => {
+    scopedVotes.forEach(vote => {
       tally[vote.candidateId] = (tally[vote.candidateId] || 0) + 1;
     });
 
@@ -54,12 +69,12 @@ export default function ResultsPage() {
       'hsl(var(--chart-5))'
     ];
 
-    return candidates.map((c, i) => ({
+    return filteredCandidates.map((c, i) => ({
       name: c.name,
       votes: tally[c.id] || 0,
       color: colors[i % colors.length]
     })).sort((a, b) => b.votes - a.votes);
-  }, [candidates, votes]);
+  }, [allCandidates, allVotes, userData, isAdmin, selectedElection]);
 
   const totalVotes = useMemo(() => results.reduce((sum, item) => sum + item.votes, 0), [results]);
   const leadingCandidate = results[0];
@@ -87,7 +102,9 @@ export default function ResultsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">Live Tally & Analytics</h1>
-          <p className="text-muted-foreground font-body">{selectedElection.title} — Real-time Audit</p>
+          <p className="text-muted-foreground font-body">
+            {selectedElection.title} — {isAdmin ? 'Global Administrator View' : 'Your Scoped Results'}
+          </p>
         </div>
         <div className="flex items-center gap-3">
           <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 px-3 py-1 flex items-center gap-2">
@@ -103,6 +120,16 @@ export default function ResultsPage() {
         </div>
       </div>
 
+      {!isAdmin && (
+        <div className="p-4 bg-primary/5 border rounded-2xl flex items-start gap-3">
+          <ShieldAlert className="h-5 w-5 text-primary mt-0.5" />
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Per institutional policy, you are viewing results scoped to your <strong>{selectedElection.type === 'hod' ? 'Department' : 'Faculty'}</strong>. 
+            Global results are restricted to Election Administrators only.
+          </p>
+        </div>
+      )}
+
       <div className="grid gap-6 md:grid-cols-3">
         {/* Main Chart */}
         <Card className="md:col-span-2 border-none shadow-xl overflow-hidden rounded-3xl bg-white">
@@ -116,30 +143,37 @@ export default function ResultsPage() {
             </div>
           </CardHeader>
           <CardContent className="pt-10 px-8 pb-8">
-            <div className="h-[400px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={results} layout="vertical" margin={{ top: 0, right: 40, left: 100, bottom: 0 }}>
-                  <XAxis type="number" hide />
-                  <YAxis 
-                    type="category" 
-                    dataKey="name" 
-                    axisLine={false} 
-                    tickLine={false} 
-                    width={100}
-                    style={{ fontSize: '11px', fontWeight: 'bold' }}
-                  />
-                  <Tooltip 
-                    cursor={{ fill: 'rgba(0,0,0,0.02)' }}
-                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                  />
-                  <Bar dataKey="votes" radius={[0, 8, 8, 0]} barSize={45}>
-                    {results.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            {results.length === 0 ? (
+              <div className="h-[400px] flex flex-col items-center justify-center text-center space-y-4">
+                <Users className="h-12 w-12 text-slate-200" />
+                <p className="text-slate-400">No scoped results available yet.</p>
+              </div>
+            ) : (
+              <div className="h-[400px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={results} layout="vertical" margin={{ top: 0, right: 40, left: 100, bottom: 0 }}>
+                    <XAxis type="number" hide />
+                    <YAxis 
+                      type="category" 
+                      dataKey="name" 
+                      axisLine={false} 
+                      tickLine={false} 
+                      width={100}
+                      style={{ fontSize: '11px', fontWeight: 'bold' }}
+                    />
+                    <Tooltip 
+                      cursor={{ fill: 'rgba(0,0,0,0.02)' }}
+                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                    />
+                    <Bar dataKey="votes" radius={[0, 8, 8, 0]} barSize={45}>
+                      {results.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -154,11 +188,11 @@ export default function ResultsPage() {
             </CardHeader>
             <CardContent>
               <div className="text-4xl font-extrabold font-headline text-primary">{totalVotes.toLocaleString()}</div>
-              <p className="text-xs text-muted-foreground mt-2 font-medium">Participation across all faculties</p>
+              <p className="text-xs text-muted-foreground mt-2 font-medium">Participation within your academic scope</p>
             </CardContent>
           </Card>
 
-          {leadingCandidate && (
+          {leadingCandidate && leadingCandidate.votes > 0 && (
             <Card className="border-none shadow-lg rounded-3xl bg-primary text-white">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-bold uppercase tracking-wider text-white/70 flex items-center gap-2">
@@ -197,7 +231,7 @@ export default function ResultsPage() {
                     </div>
                     <div className="flex justify-between mt-1 text-[10px] font-bold text-slate-400 uppercase">
                       <span>{candidate.votes.toLocaleString()} votes</span>
-                      {idx === 0 && <span className="text-accent">Winning</span>}
+                      {idx === 0 && candidate.votes > 0 && <span className="text-accent">Winning</span>}
                     </div>
                   </div>
                 );

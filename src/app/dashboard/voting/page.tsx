@@ -1,7 +1,8 @@
+
 "use client"
 
 import { useState } from 'react';
-import { collection, doc, writeBatch, serverTimestamp, runTransaction, setDoc } from 'firebase/firestore';
+import { collection, doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { useFirestore, useDoc } from '@/firebase';
 import { useUser } from '@/firebase/auth/use-user';
 import { useCollection } from '@/firebase/firestore/use-collection';
@@ -10,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { CheckCircle2, Loader2, Vote as VoteIcon, AlertTriangle, ShieldCheck, Lock } from 'lucide-react';
+import { CheckCircle2, Loader2, Vote as VoteIcon, ShieldCheck, Lock, AlertCircle } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -26,7 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export default function VotingPage() {
-  const { user } = useUser();
+  const { user, userData } = useUser();
   const db = useFirestore();
 
   const activeElectionsQuery = useMemoFirebase(() => {
@@ -35,7 +36,13 @@ export default function VotingPage() {
   }, [db]);
 
   const { data: elections, loading: electionsLoading } = useCollection(activeElectionsQuery);
-  const activeElections = elections?.filter(e => e.status === 'active') || [];
+  
+  // Filter for active elections that haven't expired yet
+  const activeElections = elections?.filter(e => {
+    const isStatusActive = e.status === 'active';
+    const isNotExpired = new Date(e.endDate) > new Date();
+    return isStatusActive && isNotExpired;
+  }) || [];
 
   if (electionsLoading) {
     return (
@@ -62,7 +69,17 @@ export default function VotingPage() {
         </div>
       </div>
 
-      {activeElections.length === 0 ? (
+      {!userData?.facultyId || !userData?.departmentId ? (
+        <Card className="border-none shadow-xl bg-amber-50 rounded-3xl">
+          <CardContent className="flex flex-col items-center justify-center p-12 text-center space-y-4">
+            <AlertCircle className="h-12 w-12 text-amber-600" />
+            <h3 className="text-xl font-bold text-amber-900">Incomplete Profile</h3>
+            <p className="text-amber-700 max-w-sm">
+              Your Faculty and Department must be set to access scoped elections. Please update your settings.
+            </p>
+          </CardContent>
+        </Card>
+      ) : activeElections.length === 0 ? (
         <Card className="border-none shadow-xl bg-white rounded-3xl overflow-hidden">
           <CardContent className="flex flex-col items-center justify-center p-20 text-center">
             <div className="h-24 w-24 bg-secondary/50 rounded-full flex items-center justify-center mb-8 border-4 border-white shadow-inner">
@@ -70,7 +87,7 @@ export default function VotingPage() {
             </div>
             <h3 className="text-2xl font-bold font-headline mb-3 text-primary">No Active Polls</h3>
             <p className="text-muted-foreground max-w-sm text-base leading-relaxed">
-              The institutional voting booths are currently closed. Please check the Election Portal for future schedules.
+              The institutional voting booths are currently closed for your academic unit.
             </p>
           </CardContent>
         </Card>
@@ -80,6 +97,7 @@ export default function VotingPage() {
             <ElectionSection 
               key={election.id} 
               election={election} 
+              userData={userData}
             />
           ))}
         </div>
@@ -88,7 +106,7 @@ export default function VotingPage() {
   );
 }
 
-function ElectionSection({ election }: any) {
+function ElectionSection({ election, userData }: any) {
   const { user } = useUser();
   const db = useFirestore();
   const [voting, setVoting] = useState(false);
@@ -108,7 +126,18 @@ function ElectionSection({ election }: any) {
     return collection(db, 'elections', election.id, 'candidates');
   }, [db, election.id]);
 
-  const { data: candidates, loading: candidatesLoading } = useCollection(candidatesQuery);
+  const { data: allCandidates, loading: candidatesLoading } = useCollection(candidatesQuery);
+
+  // Apply Strict Scoping Logic
+  const candidates = allCandidates?.filter(candidate => {
+    if (election.type === 'dean') {
+      return candidate.facultyId === userData.facultyId;
+    }
+    if (election.type === 'hod') {
+      return candidate.departmentId === userData.departmentId;
+    }
+    return true; // General election shows all
+  }) || [];
 
   const handleCastVoteClick = (candidate: any) => {
     setSelectedCandidate(candidate);
@@ -126,7 +155,8 @@ function ElectionSection({ election }: any) {
     const voteData = {
       electionId: election.id,
       candidateId: selectedCandidate.id,
-      positionId: selectedCandidate.positionId || 'presidential',
+      facultyId: userData.facultyId,
+      departmentId: userData.departmentId,
       timestamp: new Date().toISOString(),
     };
 
@@ -153,13 +183,22 @@ function ElectionSection({ election }: any) {
     }
   };
 
+  if (candidates.length === 0 && !candidatesLoading) {
+    return null; // Don't show election section if no candidates match voter's scope
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b-2 border-primary/10 pb-6">
         <div className="space-y-2">
-          <Badge className="bg-accent text-white border-none rounded-lg px-3 py-1 text-[10px] font-black tracking-widest">
-            OFFICIAL ELECTION
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge className="bg-accent text-white border-none rounded-lg px-3 py-1 text-[10px] font-black tracking-widest">
+              {election.type?.toUpperCase()} ELECTION
+            </Badge>
+            <Badge variant="outline" className="text-primary border-primary/20 font-bold">
+              {election.type === 'hod' ? 'Departmental' : election.type === 'dean' ? 'Faculty-wide' : 'General'}
+            </Badge>
+          </div>
           <h2 className="text-3xl font-black font-headline text-primary flex items-center gap-3">
             {election.title}
             {hasVoted && (
@@ -171,7 +210,7 @@ function ElectionSection({ election }: any) {
           </h2>
           <p className="text-slate-500 font-medium flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-primary opacity-50" />
-            Closes: {new Date(election.endDate).toLocaleDateString()} at {new Date(election.endDate).toLocaleTimeString()}
+            Scoped to: {election.type === 'hod' ? 'Your Department' : election.type === 'dean' ? 'Your Faculty' : 'University'}
           </p>
         </div>
       </div>

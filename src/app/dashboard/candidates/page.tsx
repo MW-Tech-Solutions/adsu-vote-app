@@ -1,13 +1,14 @@
+
 'use client';
 
 import { useCollection, useFirestore } from '@/firebase';
-import { collection, query, collectionGroup, addDoc } from 'firebase/firestore';
+import { collection, query, collectionGroup, addDoc, orderBy } from 'firebase/firestore';
 import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Search, UserPlus, Mail, Phone, ExternalLink, Loader2, Info } from 'lucide-react';
+import { Search, UserPlus, Mail, Phone, ExternalLink, Loader2, Info, Landmark, GraduationCap } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useState } from 'react';
@@ -30,6 +31,9 @@ export default function CandidatesPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [isNominationOpen, setIsNominationOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  
+  // Selection states for nomination form
+  const [selectedFaculty, setSelectedFaculty] = useState('');
 
   // Fetch all elections to link candidates
   const electionsQuery = useMemoFirebase(() => {
@@ -38,7 +42,22 @@ export default function CandidatesPage() {
   }, [db]);
   const { data: elections } = useCollection(electionsQuery);
 
-  // Fetch all candidates across all elections using collectionGroup
+  // Fetch Faculties & Departments for nomination scoping
+  const facultiesQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'faculties'), orderBy('name'));
+  }, [db]);
+  const { data: faculties } = useCollection(facultiesQuery);
+
+  const departmentsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'departments'), orderBy('name'));
+  }, [db]);
+  const { data: allDepartments } = useCollection(departmentsQuery);
+
+  const filteredDepartments = allDepartments?.filter(d => d.facultyId === selectedFaculty) || [];
+
+  // Fetch all candidates across all elections
   const candidatesQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collectionGroup(db, 'candidates'));
@@ -59,9 +78,11 @@ export default function CandidatesPage() {
     const name = formData.get('name') as string;
     const position = formData.get('position') as string;
     const manifesto = formData.get('manifesto') as string;
+    const facultyId = formData.get('facultyId') as string;
+    const departmentId = formData.get('departmentId') as string;
 
-    if (!electionId) {
-      toast({ variant: "destructive", title: "Error", description: "Please select an election." });
+    if (!electionId || !facultyId) {
+      toast({ variant: "destructive", title: "Error", description: "Please complete the scoping information." });
       return;
     }
 
@@ -72,12 +93,15 @@ export default function CandidatesPage() {
         name,
         positionId: position,
         manifesto,
+        facultyId,
+        departmentId,
         voteCount: 0,
         createdAt: new Date().toISOString(),
       });
 
       toast({ title: "Candidate Nominated", description: `${name} has been added to the ballot.` });
       setIsNominationOpen(false);
+      setSelectedFaculty('');
     } catch (error: any) {
       toast({ variant: "destructive", title: "Failed", description: error.message });
     } finally {
@@ -101,39 +125,73 @@ export default function CandidatesPage() {
                 Nominate New Candidate
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[500px]">
               <form onSubmit={handleNominate}>
                 <DialogHeader>
                   <DialogTitle>Nominate Candidate</DialogTitle>
-                  <DialogDescription>Add a verified participant to an active election.</DialogDescription>
+                  <DialogDescription>Add a verified participant to an active election window.</DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="electionId">Select Election</Label>
-                    <Select name="electionId" required>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select election..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {elections?.map(e => (
-                          <SelectItem key={e.id} value={e.id}>{e.title}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="electionId">Select Election</Label>
+                      <Select name="electionId" required>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Election..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {elections?.map(e => (
+                            <SelectItem key={e.id} value={e.id}>{e.title}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="name">Full Name</Label>
+                      <Input id="name" name="name" placeholder="Bilkisu Mohammed" required />
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Full Name</Label>
-                    <Input id="name" name="name" required />
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Faculty Scoping</Label>
+                      <Select name="facultyId" onValueChange={setSelectedFaculty} required>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select Faculty" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {faculties?.map(f => (
+                            <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Dept. Scoping (Optional)</Label>
+                      <Select name="departmentId" disabled={!selectedFaculty}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select Dept." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {filteredDepartments.map(d => (
+                            <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
+
                   <div className="space-y-2">
                     <Label htmlFor="position">Contested Position</Label>
-                    <Input id="position" name="position" placeholder="e.g. SUG President" required />
+                    <Input id="position" name="position" placeholder="e.g. Dean of Science" required />
                   </div>
+                  
                   <div className="space-y-2">
                     <Label htmlFor="manifesto">Manifesto Summary</Label>
                     <textarea 
                       id="manifesto" 
                       name="manifesto" 
+                      placeholder="Share candidate's vision..."
                       className="w-full min-h-[100px] rounded-md border border-input bg-background px-3 py-2 text-sm" 
                       required 
                     />
@@ -180,9 +238,14 @@ export default function CandidatesPage() {
                     <AvatarImage src={candidate.photoUrl} />
                     <AvatarFallback className="bg-primary/5 text-primary text-2xl font-black">{candidate.name?.charAt(0)}</AvatarFallback>
                   </Avatar>
-                  <Badge variant="outline" className="bg-accent/10 text-accent border-accent/20">
-                    Verified
-                  </Badge>
+                  <div className="flex flex-col items-end gap-1">
+                    <Badge variant="outline" className="bg-accent/10 text-accent border-accent/20">
+                      Verified
+                    </Badge>
+                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">
+                      {faculties?.find(f => f.id === candidate.facultyId)?.name || 'Faculty'}
+                    </span>
+                  </div>
                 </div>
                 <div className="mt-4 space-y-1">
                   <CardTitle className="text-xl font-headline text-primary">{candidate.name}</CardTitle>
