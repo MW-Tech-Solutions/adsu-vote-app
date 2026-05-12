@@ -46,6 +46,7 @@
         "endDate": { "type": "string", "format": "date-time" },
         "status": { "type": "string", "enum": ["draft", "active", "completed", "cancelled", "suspended"] },
         "type": { "type": "string", "enum": ["dean", "hod", "general"] },
+        "scopeId": { "type": "string", "description": "Optional specific Faculty or Dept ID if the election is only for ONE unit" },
         "createdBy": { "type": "string" }
       },
       "required": ["title", "startDate", "endDate", "status", "type"]
@@ -62,7 +63,7 @@
         "photoUrl": { "type": "string" },
         "voteCount": { "type": "number" }
       },
-      "required": ["name"]
+      "required": ["name", "facultyId"]
     },
     "Vote": {
       "title": "Vote Record",

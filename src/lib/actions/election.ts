@@ -11,6 +11,8 @@ const ElectionSchema = z.object({
   startDate: z.string(),
   endDate: z.string(),
   status: z.enum(['draft', 'active', 'completed', 'cancelled', 'suspended']),
+  type: z.enum(['dean', 'hod', 'general']),
+  scopeId: z.string().optional(),
   createdBy: z.string(),
 });
 
@@ -29,7 +31,7 @@ export async function createElection(data: z.infer<typeof ElectionSchema>) {
     await logAuditEvent({
       action: 'CREATE_ELECTION',
       performedBy: validated.createdBy,
-      details: `Election "${validated.title}" created with ID: ${docRef.id}`,
+      details: `Election "${validated.title}" (Type: ${validated.type}) created with ID: ${docRef.id}`,
     });
 
     return { success: true, id: docRef.id };

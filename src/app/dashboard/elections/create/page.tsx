@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Landmark, Loader2, ArrowLeft, Calendar as CalendarIcon } from 'lucide-react';
+import { Landmark, Loader2, ArrowLeft, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from '@/hooks/use-toast';
 import { createElection } from '@/lib/actions/election';
@@ -23,6 +23,7 @@ export default function CreateElectionPage() {
     startDate: '',
     endDate: '',
     status: 'draft' as const,
+    type: 'general' as const,
   });
 
   if (!isAdmin) {
@@ -86,18 +87,52 @@ export default function CreateElectionPage() {
         <form onSubmit={handleSubmit}>
           <CardHeader>
             <CardTitle className="font-headline">Election Parameters</CardTitle>
-            <CardDescription>Define the window and initial status of the election.</CardDescription>
+            <CardDescription>Define the window, type, and status of the election.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="title">Election Title</Label>
               <Input 
                 id="title" 
-                placeholder="e.g., SUG Presidential Election 2024" 
+                placeholder="e.g., 2024 Dean and HOD Elections" 
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 required
               />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="type">Election Type</Label>
+                <Select 
+                  value={formData.type} 
+                  onValueChange={(v: any) => setFormData({ ...formData, type: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="general">General University Election</SelectItem>
+                    <SelectItem value="dean">Dean of Faculty Election</SelectItem>
+                    <SelectItem value="hod">Head of Department (HOD) Election</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="status">Initial Status</Label>
+                <Select 
+                  value={formData.status} 
+                  onValueChange={(v: any) => setFormData({ ...formData, status: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="draft">Draft (Private)</SelectItem>
+                    <SelectItem value="active">Active (Immediate Start)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -122,21 +157,15 @@ export default function CreateElectionPage() {
                 />
               </div>
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="status">Initial Status</Label>
-              <Select 
-                value={formData.status} 
-                onValueChange={(v: any) => setFormData({ ...formData, status: v })}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="draft">Draft (Private)</SelectItem>
-                  <SelectItem value="active">Active (Immediate Start)</SelectItem>
-                </SelectContent>
-              </Select>
+            
+            <div className="p-4 bg-primary/5 rounded-xl flex items-start gap-3">
+              <ShieldAlert className="h-5 w-5 text-primary mt-0.5" />
+              <div className="text-xs space-y-1">
+                <p className="font-bold text-primary uppercase">Scoping Info</p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Choosing "Dean" or "HOD" will automatically segment candidates by faculty and department respectively during the voting process.
+                </p>
+              </div>
             </div>
           </CardContent>
           <CardFooter className="bg-secondary/10 flex justify-end gap-3">
