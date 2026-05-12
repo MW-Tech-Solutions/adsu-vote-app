@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from 'react';
-import { collection, doc, writeBatch, serverTimestamp, runTransaction } from 'firebase/firestore';
+import { collection, doc, writeBatch, serverTimestamp, runTransaction, setDoc } from 'firebase/firestore';
 import { useFirestore, useDoc } from '@/firebase';
 import { useUser } from '@/firebase/auth/use-user';
 import { useCollection } from '@/firebase/firestore/use-collection';
@@ -131,8 +131,6 @@ function ElectionSection({ election }: any) {
     };
 
     try {
-      // Logic: Mark user as voted and record anonymous vote in parallel
-      // For a prototype, we use setDoc. In high-stakes, use a transaction.
       await Promise.all([
         setDoc(trackingDocRef, { voted: true, timestamp: new Date().toISOString() }),
         setDoc(voteRef, voteData)
@@ -211,7 +209,7 @@ function ElectionSection({ election }: any) {
               </CardContent>
               <CardFooter className="p-8">
                 <Button 
-                  className={`w-full h-14 text-lg font-bold rounded-2xl transition-all shadow-xl ${hasVoted ? 'bg-slate-100 text-slate-400' : 'bg-primary hover:bg-primary/90 hover:shadow-primary/20 text-white'}`} 
+                  className={`w-full h-14 text-lg font-bold rounded-2xl transition-all shadow-xl ${hasVoted ? 'bg-slate-100 text-slate-400' : 'bg-gradient-to-br from-primary to-[hsl(var(--sidebar-background))] text-white hover:brightness-110'}`} 
                   variant={hasVoted ? "ghost" : "default"}
                   disabled={voting || hasVoted}
                   onClick={() => handleCastVoteClick(candidate)}
@@ -236,25 +234,25 @@ function ElectionSection({ election }: any) {
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent className="border-none shadow-2xl rounded-3xl p-8 max-w-md">
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-black text-3xl text-primary font-headline">Final Confirmation</AlertDialogTitle>
+            <AlertDialogTitle className="font-black text-3xl text-primary font-headline text-center">Final Confirmation</AlertDialogTitle>
             <div className="pt-6 pb-2">
-              <div className="p-6 bg-primary/5 rounded-3xl flex items-center gap-5 border border-primary/10">
-                <Avatar className="h-16 w-16 border-4 border-white shadow-md">
+              <div className="p-6 bg-primary/5 rounded-3xl flex flex-col items-center gap-4 border border-primary/10">
+                <Avatar className="h-24 w-24 border-4 border-white shadow-md">
                   <AvatarImage src={selectedCandidate?.photoUrl} />
-                  <AvatarFallback className="bg-primary text-white font-bold">{selectedCandidate?.name?.[0]}</AvatarFallback>
+                  <AvatarFallback className="bg-primary text-white font-bold text-2xl">{selectedCandidate?.name?.[0]}</AvatarFallback>
                 </Avatar>
-                <div>
-                  <p className="font-black text-xl text-primary">{selectedCandidate?.name}</p>
-                  <p className="text-[10px] font-bold text-accent uppercase tracking-widest">Candidate for {election.title}</p>
+                <div className="text-center">
+                  <p className="font-black text-2xl text-primary">{selectedCandidate?.name}</p>
+                  <p className="text-[10px] font-bold text-accent uppercase tracking-widest mt-1">Candidate for {election.title}</p>
                 </div>
               </div>
             </div>
-            <AlertDialogDescription className="text-slate-600 font-medium text-base leading-relaxed pt-2">
-              By confirming, your vote will be securely encrypted and added to the tally. This action is **permanent** and cannot be revoked.
+            <AlertDialogDescription className="text-slate-600 font-medium text-center text-sm leading-relaxed pt-2">
+              Your vote will be securely encrypted and added to the tally. This action is **permanent** and cannot be revoked.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex gap-4 mt-8 sm:flex-col-reverse">
-            <AlertDialogCancel className="h-14 border-none bg-slate-100 text-slate-600 font-bold rounded-2xl flex-1 hover:bg-slate-200">
+          <AlertDialogFooter className="flex flex-col gap-4 mt-8 sm:flex-col-reverse">
+            <AlertDialogCancel className="h-12 border-none bg-slate-100 text-slate-600 font-bold rounded-xl w-full hover:bg-slate-200">
               Go Back
             </AlertDialogCancel>
             <AlertDialogAction 
@@ -263,7 +261,7 @@ function ElectionSection({ election }: any) {
                 processVote();
               }}
               disabled={voting}
-              className="h-14 bg-primary hover:bg-primary/90 text-white font-bold rounded-2xl flex-1 shadow-lg shadow-primary/20"
+              className="h-14 bg-gradient-to-br from-primary to-[hsl(var(--sidebar-background))] text-white font-bold rounded-xl w-full shadow-lg shadow-primary/20 hover:brightness-110"
             >
               {voting ? <Loader2 className="h-6 w-6 animate-spin" /> : "Confirm My Choice"}
             </AlertDialogAction>

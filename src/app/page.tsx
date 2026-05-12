@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Vote, ShieldCheck, BarChart3, Fingerprint, Award, Landmark } from 'lucide-react';
+import { Vote, ShieldCheck, BarChart3, Fingerprint, Award, Landmark, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
@@ -23,10 +23,10 @@ export default function Home() {
             <Link href="/login" className="text-sm font-medium hover:text-primary transition-colors">Login</Link>
           </nav>
           <div className="flex items-center gap-4">
-            <Button asChild variant="outline" className="hidden sm:inline-flex">
+            <Button asChild variant="outline" className="hidden sm:inline-flex border-primary text-primary hover:bg-primary/5">
               <Link href="/login">Voter Login</Link>
             </Button>
-            <Button asChild>
+            <Button asChild className="shadow-xl">
               <Link href="/register">Register to Vote</Link>
             </Button>
           </div>
@@ -46,21 +46,23 @@ export default function Home() {
             />
           </div>
           <div className="container px-4 md:px-8 relative max-w-7xl mx-auto">
-            <div className="flex flex-col items-center space-y-4 text-center">
-              <div className="space-y-2">
-                <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none text-white font-headline">
-                  Secure Academic Leadership Elections
+            <div className="flex flex-col items-center space-y-8 text-center">
+              <div className="space-y-4">
+                <h1 className="text-4xl font-extrabold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl/none text-white font-headline max-w-4xl mx-auto">
+                  Secure Academic Leadership <span className="text-accent">Elections</span>
                 </h1>
-                <p className="mx-auto max-w-[700px] text-white/80 md:text-xl font-body">
-                  Empowering Adamawa State University with intelligent, transparent, and secure electronic voting.
+                <p className="mx-auto max-w-[700px] text-white/90 md:text-xl font-body leading-relaxed">
+                  Empowering Adamawa State University with intelligent, transparent, and secure electronic voting for the next generation of leaders.
                 </p>
               </div>
-              <div className="space-x-4">
-                <Button asChild size="lg" className="bg-accent hover:bg-accent/90 text-white border-none px-8 h-12">
-                  <Link href="/register">Cast Your Vote Now</Link>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button asChild size="lg" className="h-14 px-10 text-lg font-bold shadow-2xl">
+                  <Link href="/register" className="flex items-center gap-2">
+                    Cast Your Vote Now <ArrowRight className="h-5 w-5" />
+                  </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline" className="text-white border-white hover:bg-white/10 px-8 h-12 bg-transparent">
-                  <Link href="#features">Learn More</Link>
+                <Button asChild size="lg" variant="outline" className="h-14 px-10 text-lg text-white border-white hover:bg-white/10 bg-transparent">
+                  <Link href="#features">Explore Features</Link>
                 </Button>
               </div>
             </div>
@@ -70,7 +72,10 @@ export default function Home() {
         {/* Features Section */}
         <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-background">
           <div className="container px-4 md:px-8 max-w-7xl mx-auto">
-            <div className="text-center mb-16">
+            <div className="text-center mb-16 space-y-4">
+              <Badge variant="outline" className="border-primary text-primary px-4 py-1 rounded-full uppercase tracking-widest text-[10px] font-black">
+                Institutional Standard
+              </Badge>
               <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl font-headline text-primary">Core Platform Features</h2>
               <p className="mt-4 text-muted-foreground md:text-lg font-body max-w-2xl mx-auto">
                 Built with security and integrity at its core, AcadeVote AI provides a professional standard for university governance.
@@ -109,15 +114,15 @@ export default function Home() {
                   icon: Landmark
                 }
               ].map((feature, i) => (
-                <Card key={i} className="border-none shadow-lg hover:shadow-xl transition-shadow bg-white">
+                <Card key={i} className="border-none shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all bg-white group">
                   <CardHeader>
-                    <div className="h-12 w-12 rounded-lg bg-secondary flex items-center justify-center mb-4">
-                      <feature.icon className="h-6 w-6 text-primary" />
+                    <div className="h-14 w-14 rounded-2xl bg-secondary flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-white transition-colors shadow-sm">
+                      <feature.icon className="h-7 w-7" />
                     </div>
-                    <CardTitle className="font-headline text-primary">{feature.title}</CardTitle>
+                    <CardTitle className="font-headline text-primary text-xl">{feature.title}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-muted-foreground font-body">{feature.description}</p>
+                    <p className="text-muted-foreground font-body leading-relaxed">{feature.description}</p>
                   </CardContent>
                 </Card>
               ))}
@@ -126,21 +131,32 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="w-full py-6 bg-primary text-white border-t border-white/10">
-        <div className="container px-4 md:px-8 flex flex-col md:flex-row justify-between items-center gap-4 max-w-7xl mx-auto">
-          <div className="flex items-center gap-2">
-            <Landmark className="h-5 w-5" />
-            <span className="font-bold font-headline">AcadeVote AI</span>
+      <footer className="w-full py-12 bg-[#004526] text-white border-t border-white/5">
+        <div className="container px-4 md:px-8 flex flex-col md:flex-row justify-between items-center gap-8 max-w-7xl mx-auto">
+          <div className="flex flex-col items-center md:items-start gap-4">
+            <div className="flex items-center gap-2">
+              <Landmark className="h-6 w-6 text-accent" />
+              <span className="text-xl font-bold font-headline">AcadeVote AI</span>
+            </div>
+            <p className="text-sm text-white/60 font-body max-w-xs text-center md:text-left">
+              The official electronic voting platform of Adamawa State University, ensuring integrity in academic leadership.
+            </p>
           </div>
-          <p className="text-sm text-white/60 font-body text-center">
-            &copy; {new Date().getFullYear()} Adamawa State University. All rights reserved. Secure Electronic Voting System.
-          </p>
-          <div className="flex gap-4 text-sm font-medium">
-            <Link href="#" className="hover:text-accent transition-colors">Privacy Policy</Link>
-            <Link href="#" className="hover:text-accent transition-colors">Terms of Service</Link>
+          
+          <div className="flex flex-col items-center md:items-end gap-4">
+            <div className="flex gap-6 text-sm font-medium">
+              <Link href="#" className="hover:text-accent transition-colors">Privacy Policy</Link>
+              <Link href="#" className="hover:text-accent transition-colors">Terms of Service</Link>
+              <Link href="#" className="hover:text-accent transition-colors">Contact Support</Link>
+            </div>
+            <p className="text-[10px] text-white/40 font-bold uppercase tracking-[0.2em]">
+              &copy; {new Date().getFullYear()} Adamawa State University. Secure Systems Division.
+            </p>
           </div>
         </div>
       </footer>
     </div>
   );
 }
+
+import { Badge } from '@/components/ui/badge';
