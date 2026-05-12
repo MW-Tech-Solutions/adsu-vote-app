@@ -42,11 +42,11 @@ export default function SettingsPage() {
                 <Avatar className="h-24 w-24 border-4 border-white shadow-xl">
                   <AvatarImage src="" />
                   <AvatarFallback className="bg-primary text-white text-3xl">
-                    {userData?.name?.charAt(0)}
+                    {userData?.name?.charAt(0) || 'B'}
                   </AvatarFallback>
                 </Avatar>
                 <div className="space-y-1 text-center sm:text-left">
-                  <h3 className="text-lg font-bold">{userData?.name}</h3>
+                  <h3 className="text-lg font-bold">{userData?.name || 'Bilkisu Mohammed'}</h3>
                   <p className="text-sm text-muted-foreground">{userData?.email}</p>
                   <div className="flex gap-2 mt-2">
                     <Button variant="outline" size="sm">Change Photo</Button>
@@ -58,7 +58,7 @@ export default function SettingsPage() {
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label>Full Name</Label>
-                  <Input defaultValue={userData?.name} />
+                  <Input defaultValue={userData?.name || 'Bilkisu Mohammed'} />
                 </div>
                 <div className="space-y-2">
                   <Label>Academic ID / Matric No.</Label>

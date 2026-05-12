@@ -7,7 +7,7 @@ import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { useAuth, useFirestore } from '@/firebase';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@//components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -81,11 +81,11 @@ export default function RegisterPage() {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
-                <Input id="name" placeholder="John Doe" value={name} onChange={(e) => setName(e.target.value)} required />
+                <Input id="name" placeholder="Bilkisu Mohammed" value={name} onChange={(e) => setName(e.target.value)} required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
-                <Input id="email" type="email" placeholder="john@adsu.edu.ng" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                <Input id="email" type="email" placeholder="bilkisu@adsu.edu.ng" value={email} onChange={(e) => setEmail(e.target.value)} required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
@@ -100,8 +100,8 @@ export default function RegisterPage() {
                     <Label htmlFor="voter-reg" className="flex-1 cursor-pointer font-medium">Voter</Label>
                   </div>
                   <div className="flex items-center space-x-2 rounded-lg border p-3 hover:bg-secondary/20 transition-colors">
-                    <RadioGroupItem value="election_admin" id="admin-reg" />
-                    <Label htmlFor="admin-reg" className="flex-1 cursor-pointer font-medium">Election Administrator</Label>
+                    <RadioGroupItem value="candidate" id="candidate-reg" />
+                    <Label htmlFor="candidate-reg" className="flex-1 cursor-pointer font-medium">Candidate</Label>
                   </div>
                 </RadioGroup>
               </div>

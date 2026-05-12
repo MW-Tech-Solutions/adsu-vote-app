@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -47,7 +48,9 @@ export default function LoginPage() {
       <div className="w-full max-w-md space-y-8">
         <div className="flex flex-col items-center text-center space-y-2">
           <Link href="/" className="flex items-center gap-2 mb-4">
-            <Landmark className="h-10 w-10 text-primary" />
+            <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center">
+              <Landmark className="h-6 w-6 text-white" />
+            </div>
             <span className="text-3xl font-bold text-primary font-headline">ADSU Vote</span>
           </Link>
           <h1 className="text-2xl font-bold text-primary font-headline">Welcome Back</h1>
@@ -63,7 +66,7 @@ export default function LoginPage() {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
-                <Input id="email" type="email" placeholder="john@adsu.edu.ng" value={email} onChange={(e) => setEmail(e.target.value)} required className="h-11" />
+                <Input id="email" type="email" placeholder="bilkisu@adsu.edu.ng" value={email} onChange={(e) => setEmail(e.target.value)} required className="h-11" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>

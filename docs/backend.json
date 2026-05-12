@@ -7,7 +7,7 @@
       "type": "object",
       "properties": {
         "email": { "type": "string", "format": "email" },
-        "role": { "type": "string", "enum": ["voter", "election_admin", "super_admin", "results_viewer"] },
+        "role": { "type": "string", "enum": ["voter", "candidate", "election_admin", "super_admin", "results_viewer"] },
         "name": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
