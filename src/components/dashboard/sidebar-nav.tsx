@@ -15,13 +15,15 @@ import {
   Landmark, 
   LogOut,
   FileText,
-  UserCheck
+  UserCheck,
+  UsersRound
 } from 'lucide-react';
 import { useUser } from '@/firebase/auth/use-user';
 
 const navItems = [
   { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Active Elections', href: '/dashboard/elections', icon: Vote },
+  { name: 'Voters', href: '/dashboard/voters', icon: UsersRound, adminOnly: true },
   { name: 'My Ballot', href: '/dashboard/voting', icon: UserCheck, voterOnly: true },
   { name: 'Candidates', href: '/dashboard/candidates', icon: Users },
   { name: 'Real-time Results', href: '/dashboard/results', icon: BarChart3 },
