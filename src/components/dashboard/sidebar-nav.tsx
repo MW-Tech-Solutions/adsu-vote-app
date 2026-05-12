@@ -1,22 +1,45 @@
+
 "use client"
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { LayoutDashboard, Vote, Users, Settings, BarChart3, ShieldAlert, History, Landmark, LogOut } from 'lucide-react';
+import { 
+  LayoutDashboard, 
+  Vote, 
+  Users, 
+  Settings, 
+  BarChart3, 
+  ShieldAlert, 
+  History, 
+  Landmark, 
+  LogOut,
+  FileText,
+  UserCheck
+} from 'lucide-react';
+import { useUser } from '@/firebase/auth/use-user';
 
 const navItems = [
   { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Active Elections', href: '/dashboard/elections', icon: Vote },
+  { name: 'My Ballot', href: '/dashboard/voting', icon: UserCheck, voterOnly: true },
   { name: 'Candidates', href: '/dashboard/candidates', icon: Users },
   { name: 'Real-time Results', href: '/dashboard/results', icon: BarChart3 },
+  { name: 'Reports', href: '/dashboard/reports', icon: FileText },
   { name: 'Anomaly Detection', href: '/dashboard/anomalies', icon: ShieldAlert, adminOnly: true },
   { name: 'Audit Logs', href: '/dashboard/audit', icon: History, adminOnly: true },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];
 
-export function SidebarNav({ isAdmin = false }) {
+export function SidebarNav() {
   const pathname = usePathname();
+  const { isAdmin, userData } = useUser();
+
+  const filteredItems = navItems.filter(item => {
+    if (item.adminOnly && !isAdmin) return false;
+    if (item.voterOnly && userData?.role !== 'voter') return false;
+    return true;
+  });
 
   return (
     <div className="flex flex-col h-full text-white">
@@ -26,7 +49,7 @@ export function SidebarNav({ isAdmin = false }) {
       </div>
       
       <nav className="flex-1 px-4 py-2 space-y-1">
-        {navItems.filter(item => !item.adminOnly || isAdmin).map((item) => {
+        {filteredItems.map((item) => {
           const isActive = pathname === item.href;
           return (
             <Link
