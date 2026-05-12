@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useCollection, useFirestore } from '@/firebase';
@@ -10,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Search, UserPlus, Mail, Phone, ExternalLink, Loader2, Info } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useState } from 'react';
 import { useUser } from '@/firebase/auth/use-user';
 import {
