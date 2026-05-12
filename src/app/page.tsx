@@ -35,9 +35,9 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        {/* Hero Section - Reduced padding for better fit */}
-        <section className="relative w-full py-16 md:py-24 bg-primary overflow-hidden">
-          <div className="absolute inset-0 opacity-20">
+        {/* Hero Section - Updated with requested background color #E6FFE6 */}
+        <section className="relative w-full py-16 md:py-24 bg-[#E6FFE6] overflow-hidden">
+          <div className="absolute inset-0 opacity-10">
             <Image
               src={heroImg?.imageUrl || ''}
               alt="Background"
@@ -49,10 +49,10 @@ export default function Home() {
           <div className="container px-4 md:px-8 relative max-w-7xl mx-auto">
             <div className="flex flex-col items-center space-y-8 text-center">
               <div className="space-y-4">
-                <h1 className="text-4xl font-extrabold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl/none text-white font-headline max-w-4xl mx-auto">
+                <h1 className="text-4xl font-extrabold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl/none text-primary font-headline max-w-4xl mx-auto">
                   Secure Academic Leadership <span className="text-accent">Elections</span>
                 </h1>
-                <p className="mx-auto max-w-[700px] text-white/90 md:text-xl font-body leading-relaxed">
+                <p className="mx-auto max-w-[700px] text-primary/80 md:text-xl font-body leading-relaxed">
                   Empowering Adamawa State University with intelligent, transparent, and secure electronic voting for the next generation of leaders.
                 </p>
               </div>
@@ -62,7 +62,7 @@ export default function Home() {
                     Cast Your Vote Now <ArrowRight className="h-5 w-5" />
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline" className="h-14 px-10 text-lg text-white border-white hover:bg-white/10 bg-transparent">
+                <Button asChild size="lg" variant="outline" className="h-14 px-10 text-lg text-primary border-primary hover:bg-primary/5 bg-transparent">
                   <Link href="#features">Explore Features</Link>
                 </Button>
               </div>
