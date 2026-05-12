@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from 'next/link';
@@ -15,13 +16,15 @@ import {
   FileText,
   UserCheck,
   UsersRound,
-  ShieldCheck
+  ShieldCheck,
+  GraduationCap
 } from 'lucide-react';
 import { useUser } from '@/firebase/auth/use-user';
 
 const navItems = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Election Portal', href: '/dashboard/elections', icon: Landmark },
+  { name: 'Faculty Management', href: '/dashboard/academic', icon: GraduationCap, superAdminOnly: true },
   { name: 'My Ballot', href: '/dashboard/voting', icon: UserCheck, voterOnly: true },
   { name: 'Voters Roll', href: '/dashboard/voters', icon: UsersRound, adminOnly: true },
   { name: 'Candidates', href: '/dashboard/candidates', icon: Users },
@@ -33,9 +36,10 @@ const navItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const { isAdmin, userData } = useUser();
+  const { isAdmin, isSuperAdmin, userData } = useUser();
 
   const filteredItems = navItems.filter(item => {
+    if (item.superAdminOnly && !isSuperAdmin) return false;
     if (item.adminOnly && !isAdmin) return false;
     if (item.voterOnly && userData?.role !== 'voter') return false;
     return true;
