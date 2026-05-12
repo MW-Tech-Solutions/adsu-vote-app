@@ -38,7 +38,7 @@ export default function Home() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="relative w-full py-12 md:py-20 bg-[#E6FFE6] overflow-hidden border-b">
+        <section className="relative w-full py-10 md:py-14 bg-[#E6FFE6] overflow-hidden border-b">
           <div className="container px-4 md:px-8 relative max-w-7xl mx-auto">
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div className="space-y-6 text-left">
@@ -72,7 +72,7 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-              <div className="relative hidden lg:block h-[500px] rounded-3xl overflow-hidden shadow-2xl border-8 border-white">
+              <div className="relative hidden lg:block h-[450px] rounded-3xl overflow-hidden shadow-2xl border-8 border-white">
                 <Image
                   src={heroImg?.imageUrl || 'https://picsum.photos/seed/adsu-main/800/600'}
                   alt="ADSU University"
@@ -233,7 +233,7 @@ export default function Home() {
               <Button asChild size="lg" className="bg-accent text-white hover:bg-accent/90 h-14 px-12 text-lg font-bold rounded-2xl shadow-2xl">
                 <Link href="/register">Create Your Account</Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="border-white text-white hover:bg-white/10 h-14 px-12 text-lg font-bold rounded-2xl">
+              <Button asChild size="lg" variant="outline" className="border-white text-white hover:bg-white/10 h-14 px-12 text-lg font-bold rounded-2xl bg-transparent">
                 <Link href="/login">Portal Login</Link>
               </Button>
             </div>
