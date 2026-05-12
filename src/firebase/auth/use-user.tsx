@@ -7,7 +7,7 @@ import { useAuth, useFirestore } from '@/firebase';
 import { errorEmitter } from '../error-emitter';
 import { FirestorePermissionError } from '../errors';
 
-export type UserRole = 'voter' | 'election_admin' | 'super_admin' | 'results_viewer';
+export type UserRole = 'voter' | 'candidate' | 'election_admin' | 'super_admin' | 'results_viewer';
 
 interface UserData {
   email: string;
@@ -70,6 +70,7 @@ export function useUser() {
 
   const isAdmin = userData?.role === 'election_admin' || userData?.role === 'super_admin';
   const isSuperAdmin = userData?.role === 'super_admin';
+  const isCandidate = userData?.role === 'candidate';
 
   return { 
     user, 
@@ -77,6 +78,7 @@ export function useUser() {
     loading, 
     role: userData?.role,
     isAdmin,
-    isSuperAdmin
+    isSuperAdmin,
+    isCandidate
   };
 }
