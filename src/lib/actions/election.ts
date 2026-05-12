@@ -2,7 +2,7 @@
 'use server';
 
 import { z } from 'zod';
-import { doc, setDoc, collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, collection, addDoc } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
 import { logAuditEvent } from '@/lib/audit';
 
@@ -10,7 +10,7 @@ const ElectionSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
   startDate: z.string(),
   endDate: z.string(),
-  status: z.enum(['draft', 'active', 'completed', 'cancelled']),
+  status: z.enum(['draft', 'active', 'completed', 'cancelled', 'suspended']),
   createdBy: z.string(),
 });
 
@@ -48,7 +48,7 @@ export async function updateElectionStatus(electionId: string, status: string, a
     await logAuditEvent({
       action: 'UPDATE_ELECTION_STATUS',
       performedBy: adminId,
-      details: `Election ${electionId} status changed to ${status}`,
+      details: `Election ${electionId} status transition to ${status}`,
     });
 
     return { success: true };

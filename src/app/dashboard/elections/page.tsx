@@ -8,7 +8,7 @@ import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Clock, Plus, MoreVertical, Vote, ArrowRight, Settings2 } from 'lucide-react';
+import { Calendar, Clock, Plus, MoreVertical, Vote, ArrowRight, ShieldX, Power, CheckCircle, PauseCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useUser } from '@/firebase/auth/use-user';
 import { updateElectionStatus } from '@/lib/actions/election';
@@ -43,95 +43,105 @@ export default function ElectionsPage() {
     }
   };
 
-  const getStatusColor = (status: string) => {
+  const getStatusConfig = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-500 hover:bg-green-600';
-      case 'draft': return 'bg-yellow-500 hover:bg-yellow-600';
-      case 'completed': return 'bg-primary hover:bg-primary/90';
-      default: return 'bg-slate-500 hover:bg-slate-600';
+      case 'active': return { color: 'bg-green-500', icon: Power, label: 'Live' };
+      case 'draft': return { color: 'bg-yellow-500', icon: Clock, label: 'Scheduled' };
+      case 'completed': return { color: 'bg-primary', icon: CheckCircle, label: 'Closed' };
+      case 'suspended': return { color: 'bg-amber-600', icon: PauseCircle, label: 'Suspended' };
+      case 'cancelled': return { color: 'bg-destructive', icon: ShieldX, label: 'Cancelled' };
+      default: return { color: 'bg-slate-500', icon: Clock, label: status };
     }
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-10">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">Election Portal</h1>
-          <p className="text-muted-foreground font-body">Browse and participate in institutional ballots.</p>
+          <h1 className="text-4xl font-extrabold tracking-tight font-headline text-slate-900">Election Portal</h1>
+          <p className="text-slate-500 font-body text-lg mt-1">Browse, manage, and participate in institutional ballots.</p>
         </div>
         {isAdmin && (
-          <Button asChild className="shadow-lg">
+          <Button asChild size="lg" className="shadow-xl shadow-primary/20 rounded-xl px-8 h-12">
             <Link href="/dashboard/elections/create" className="flex items-center gap-2">
-              <Plus className="h-4 w-4" />
-              Create New Election
+              <Plus className="h-5 w-5" />
+              Initialize New Election
             </Link>
           </Button>
         )}
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
         {loading ? (
-          [1, 2, 3].map(i => <div key={i} className="h-64 bg-secondary/20 animate-pulse rounded-xl" />)
+          [1, 2, 3].map(i => <div key={i} className="h-72 bg-slate-200 animate-pulse rounded-2xl" />)
         ) : elections?.length === 0 ? (
-          <div className="col-span-full py-12 text-center">
-            <Vote className="h-12 w-12 mx-auto text-muted-foreground opacity-20 mb-4" />
-            <h3 className="text-lg font-semibold">No Elections Found</h3>
-            <p className="text-muted-foreground">There are no active or scheduled elections at this time.</p>
+          <div className="col-span-full py-20 text-center bg-white rounded-3xl border-2 border-dashed">
+            <Vote className="h-20 w-20 mx-auto text-slate-300 mb-6" />
+            <h3 className="text-2xl font-bold text-slate-900">No Elections Found</h3>
+            <p className="text-slate-500 max-w-md mx-auto mt-2">There are no active or scheduled elections at this time. Check back later.</p>
           </div>
         ) : (
-          elections?.map((election) => (
-            <Card key={election.id} className="border-none shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-              <CardHeader className="pb-4">
-                <div className="flex items-center justify-between">
-                  <Badge className={getStatusColor(election.status)}>
-                    {election.status.toUpperCase()}
-                  </Badge>
-                  {isAdmin && (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Manage Election</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => handleStatusChange(election.id, 'active')}>
-                          Mark as Active
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleStatusChange(election.id, 'completed')}>
-                          Mark as Completed
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleStatusChange(election.id, 'cancelled')} className="text-destructive">
-                          Cancel Election
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  )}
-                </div>
-                <CardTitle className="text-xl font-headline mt-4">{election.title}</CardTitle>
-                <CardDescription className="font-body line-clamp-1">ADSU Academic Leadership 2024</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Calendar className="h-4 w-4" />
-                  <span>Starts: {new Date(election.startDate).toLocaleDateString()}</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Clock className="h-4 w-4" />
-                  <span>Ends: {new Date(election.endDate).toLocaleDateString()}</span>
-                </div>
-              </CardContent>
-              <CardFooter className="bg-secondary/10 p-4">
-                <Button asChild className="w-full" variant={election.status === 'active' ? 'default' : 'outline'}>
-                  <Link href={`/dashboard/${election.status === 'active' ? 'voting' : 'results'}`} className="flex items-center gap-2">
-                    {election.status === 'active' ? 'Participate Now' : 'View Results'}
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardFooter>
-            </Card>
-          ))
+          elections?.map((election) => {
+            const config = getStatusConfig(election.status);
+            return (
+              <Card key={election.id} className="group border-none shadow-lg shadow-slate-200/60 overflow-hidden hover:shadow-2xl transition-all duration-300 rounded-3xl bg-white border-t-4" style={{ borderTopColor: `var(--${election.status === 'active' ? 'primary' : 'muted'})` }}>
+                <CardHeader className="pb-4">
+                  <div className="flex items-center justify-between">
+                    <Badge className={`${config.color} text-white border-none px-3 py-1 flex items-center gap-1.5`}>
+                      <config.icon className="h-3 w-3" />
+                      {config.label.toUpperCase()}
+                    </Badge>
+                    {isAdmin && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full hover:bg-slate-100">
+                            <MoreVertical className="h-5 w-5" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-56 rounded-xl shadow-2xl">
+                          <DropdownMenuLabel>Election Lifecycle</DropdownMenuLabel>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onClick={() => handleStatusChange(election.id, 'active')} className="gap-2">
+                            <Power className="h-4 w-4 text-green-500" /> Activate Election
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleStatusChange(election.id, 'suspended')} className="gap-2">
+                            <PauseCircle className="h-4 w-4 text-amber-600" /> Suspend Voting
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleStatusChange(election.id, 'completed')} className="gap-2">
+                            <CheckCircle className="h-4 w-4 text-primary" /> Complete & Close
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onClick={() => handleStatusChange(election.id, 'cancelled')} className="text-destructive gap-2 font-bold">
+                            <ShieldX className="h-4 w-4" /> Cancel & Archive
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                  </div>
+                  <CardTitle className="text-2xl font-headline mt-6 group-hover:text-primary transition-colors">{election.title}</CardTitle>
+                  <CardDescription className="font-body mt-1 text-slate-500">Institutional Leadership 2024</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 pt-2">
+                  <div className="flex items-center gap-3 text-sm text-slate-600 p-3 bg-slate-50 rounded-xl">
+                    <Calendar className="h-4 w-4 text-primary" />
+                    <span className="font-medium">Opens: {new Date(election.startDate).toLocaleDateString()}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm text-slate-600 p-3 bg-slate-50 rounded-xl">
+                    <Clock className="h-4 w-4 text-accent" />
+                    <span className="font-medium">Closes: {new Date(election.endDate).toLocaleDateString()}</span>
+                  </div>
+                </CardContent>
+                <CardFooter className="bg-slate-50/50 p-6">
+                  <Button asChild className="w-full h-11 rounded-xl shadow-md transition-all group-hover:shadow-lg" variant={election.status === 'active' ? 'default' : 'outline'}>
+                    <Link href={`/dashboard/${election.status === 'active' ? 'voting' : 'results'}`} className="flex items-center gap-2">
+                      {election.status === 'active' ? 'Enter Voting Booth' : 'View Official Results'}
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                </CardFooter>
+              </Card>
+            );
+          })
         )}
       </div>
     </div>

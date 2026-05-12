@@ -21,7 +21,7 @@
         "title": { "type": "string" },
         "startDate": { "type": "string", "format": "date-time" },
         "endDate": { "type": "string", "format": "date-time" },
-        "status": { "type": "string", "enum": ["draft", "active", "completed", "cancelled"] },
+        "status": { "type": "string", "enum": ["draft", "active", "completed", "cancelled", "suspended"] },
         "createdBy": { "type": "string" }
       },
       "required": ["title", "startDate", "endDate", "status"]
