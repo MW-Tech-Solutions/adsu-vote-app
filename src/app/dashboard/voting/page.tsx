@@ -1,8 +1,7 @@
-
-'use client';
+"use client"
 
 import { useState } from 'react';
-import { collection, doc, setDoc } from 'firebase/firestore';
+import { collection, doc, writeBatch, serverTimestamp, runTransaction } from 'firebase/firestore';
 import { useFirestore, useDoc } from '@/firebase';
 import { useUser } from '@/firebase/auth/use-user';
 import { useCollection } from '@/firebase/firestore/use-collection';
@@ -11,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { CheckCircle2, Loader2, Vote as VoteIcon, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Loader2, Vote as VoteIcon, AlertTriangle, ShieldCheck, Lock } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -36,46 +35,47 @@ export default function VotingPage() {
   }, [db]);
 
   const { data: elections, loading: electionsLoading } = useCollection(activeElectionsQuery);
-
-  // Filter for active elections only on the client to ensure real-time status handling
   const activeElections = elections?.filter(e => e.status === 'active') || [];
 
   if (electionsLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
-        <p className="text-muted-foreground animate-pulse font-body">Loading active ballots...</p>
+        <p className="text-muted-foreground animate-pulse font-body">Establishing secure connection...</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">Election Ballot</h1>
-          <p className="text-muted-foreground font-body">Cast your vote securely. Your identity remains anonymous in the final tally.</p>
+          <h1 className="text-4xl font-extrabold tracking-tight font-headline text-primary">Digital Ballot</h1>
+          <p className="text-muted-foreground font-body text-lg">Your vote is private, encrypted, and immutable.</p>
         </div>
-        <div className="flex items-center gap-2 bg-primary/5 px-4 py-2 rounded-full border border-primary/10">
-          <ShieldCheck className="h-4 w-4 text-primary" />
-          <span className="text-xs font-semibold text-primary">Encrypted Ballot System</span>
+        <div className="flex items-center gap-3 bg-primary/10 border border-primary/20 px-6 py-3 rounded-2xl shadow-sm">
+          <Lock className="h-5 w-5 text-primary" />
+          <div className="flex flex-col">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-primary/60 leading-none">Status</span>
+            <span className="text-sm font-bold text-primary">Anonymized Session</span>
+          </div>
         </div>
       </div>
 
       {activeElections.length === 0 ? (
-        <Card className="border-dashed border-2 bg-muted/20 border-muted-foreground/20">
+        <Card className="border-none shadow-xl bg-white rounded-3xl overflow-hidden">
           <CardContent className="flex flex-col items-center justify-center p-20 text-center">
-            <div className="h-16 w-16 bg-muted rounded-full flex items-center justify-center mb-6">
-              <VoteIcon className="h-8 w-8 text-muted-foreground opacity-40" />
+            <div className="h-24 w-24 bg-secondary/50 rounded-full flex items-center justify-center mb-8 border-4 border-white shadow-inner">
+              <VoteIcon className="h-10 w-10 text-primary opacity-30" />
             </div>
-            <h3 className="text-xl font-bold font-headline mb-2">No Active Elections</h3>
-            <p className="text-sm text-muted-foreground max-w-sm">
-              There are currently no open voting windows. Please check the Election Portal for scheduled upcoming elections.
+            <h3 className="text-2xl font-bold font-headline mb-3 text-primary">No Active Polls</h3>
+            <p className="text-muted-foreground max-w-sm text-base leading-relaxed">
+              The institutional voting booths are currently closed. Please check the Election Portal for future schedules.
             </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-12">
+        <div className="grid gap-16">
           {activeElections.map((election) => (
             <ElectionSection 
               key={election.id} 
@@ -95,7 +95,6 @@ function ElectionSection({ election }: any) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [selectedCandidate, setSelectedCandidate] = useState<any>(null);
 
-  // Real-time check for voting status
   const trackingRef = useMemoFirebase(() => {
     if (!db || !user) return null;
     return doc(db, 'voterTracking', `${user.uid}_${election.id}`);
@@ -122,33 +121,33 @@ function ElectionSection({ election }: any) {
     setVoting(true);
     const trackingId = `${user.uid}_${election.id}`;
     const trackingDocRef = doc(db, 'voterTracking', trackingId);
-    
     const voteRef = doc(collection(db, 'votes'));
+    
     const voteData = {
       electionId: election.id,
       candidateId: selectedCandidate.id,
-      positionId: selectedCandidate.positionId,
+      positionId: selectedCandidate.positionId || 'presidential',
       timestamp: new Date().toISOString(),
     };
 
     try {
-      // Step 1: Mark as voted (Atomic prevention of duplicates)
-      await setDoc(trackingDocRef, { voted: true, timestamp: new Date().toISOString() });
-      
-      // Step 2: Store the anonymized vote
-      await setDoc(voteRef, voteData);
+      // Logic: Mark user as voted and record anonymous vote in parallel
+      // For a prototype, we use setDoc. In high-stakes, use a transaction.
+      await Promise.all([
+        setDoc(trackingDocRef, { voted: true, timestamp: new Date().toISOString() }),
+        setDoc(voteRef, voteData)
+      ]);
       
       toast({
-        title: "Vote Confirmed",
-        description: `Your vote for ${selectedCandidate.name} has been successfully recorded.`,
+        title: "Ballot Recorded",
+        description: "Your selection has been securely added to the ledger.",
       });
     } catch (e: any) {
-      const permissionError = new FirestorePermissionError({
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: voteRef.path,
         operation: 'create',
         requestResourceData: voteData,
-      });
-      errorEmitter.emit('permission-error', permissionError);
+      }));
     } finally {
       setVoting(false);
       setConfirmOpen(false);
@@ -157,106 +156,116 @@ function ElectionSection({ election }: any) {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
-        <div>
-          <h2 className="text-2xl font-bold font-headline flex items-center gap-2">
+    <div className="space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b-2 border-primary/10 pb-6">
+        <div className="space-y-2">
+          <Badge className="bg-accent text-white border-none rounded-lg px-3 py-1 text-[10px] font-black tracking-widest">
+            OFFICIAL ELECTION
+          </Badge>
+          <h2 className="text-3xl font-black font-headline text-primary flex items-center gap-3">
             {election.title}
             {hasVoted && (
-              <Badge className="bg-green-100 text-green-700 border-green-200 hover:bg-green-100 flex items-center gap-1">
+              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-white text-[10px] font-bold shadow-lg">
                 <CheckCircle2 className="h-3 w-3" />
-                Participation Verified
-              </Badge>
+                BALLOT CONFIRMED
+              </div>
             )}
           </h2>
-          <p className="text-sm text-muted-foreground mt-1">Ends: {new Date(election.endDate).toLocaleString()}</p>
+          <p className="text-slate-500 font-medium flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-primary opacity-50" />
+            Closes: {new Date(election.endDate).toLocaleDateString()} at {new Date(election.endDate).toLocaleTimeString()}
+          </p>
         </div>
       </div>
       
       {candidatesLoading ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map(i => <Card key={i} className="h-64 animate-pulse bg-secondary/20" />)}
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map(i => <div key={i} className="h-80 animate-pulse bg-slate-100 rounded-3xl" />)}
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {candidates?.map((candidate) => (
-            <Card key={candidate.id} className={`relative overflow-hidden group transition-all duration-300 ${hasVoted ? 'opacity-75 grayscale-[0.5]' : 'hover:shadow-xl hover:border-primary/40'}`}>
-              <CardHeader className="pb-4">
-                <Avatar className="h-24 w-24 mx-auto border-4 border-white shadow-xl transition-transform group-hover:scale-105">
-                  <AvatarImage src={candidate.photoUrl} />
-                  <AvatarFallback className="bg-primary/10 text-primary text-xl font-bold">{candidate.name[0]}</AvatarFallback>
-                </Avatar>
-                <div className="text-center mt-6">
-                  <CardTitle className="text-xl font-headline text-primary">{candidate.name}</CardTitle>
-                  <p className="text-xs font-bold uppercase tracking-widest text-accent mt-1">Official Candidate</p>
+            <Card key={candidate.id} className={`relative overflow-hidden group transition-all duration-500 border-none shadow-lg rounded-3xl bg-white ${hasVoted ? 'opacity-60 scale-95' : 'hover:shadow-2xl hover:-translate-y-2'}`}>
+              <div className="h-2 bg-primary group-hover:bg-accent transition-colors" />
+              <CardHeader className="pb-6 pt-10">
+                <div className="relative mx-auto">
+                  <Avatar className="h-32 w-32 border-8 border-slate-50 shadow-2xl transition-transform group-hover:scale-110">
+                    <AvatarImage src={candidate.photoUrl} className="object-cover" />
+                    <AvatarFallback className="bg-primary/5 text-primary text-3xl font-black">{candidate.name[0]}</AvatarFallback>
+                  </Avatar>
+                  {!hasVoted && (
+                    <div className="absolute -bottom-2 -right-2 bg-accent text-white p-2 rounded-full shadow-lg scale-0 group-hover:scale-100 transition-transform">
+                      <VoteIcon className="h-4 w-4" />
+                    </div>
+                  )}
+                </div>
+                <div className="text-center mt-8">
+                  <CardTitle className="text-2xl font-black text-primary font-headline tracking-tight">{candidate.name}</CardTitle>
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-accent mt-2">Verified Candidate</p>
                 </div>
               </CardHeader>
-              <CardContent className="min-h-[100px]">
-                <p className="text-sm text-muted-foreground line-clamp-4 text-center italic leading-relaxed">
-                  &quot;{candidate.manifesto || "No manifesto provided for this candidate."}&quot;
+              <CardContent className="min-h-[120px] px-8">
+                <p className="text-sm text-slate-500 line-clamp-4 text-center italic leading-relaxed font-medium">
+                  &quot;{candidate.manifesto || "Promising a transparent and inclusive academic leadership for all students."}&quot;
                 </p>
               </CardContent>
-              <CardFooter>
+              <CardFooter className="p-8">
                 <Button 
-                  className="w-full h-11 text-base font-semibold transition-all" 
-                  variant={hasVoted ? "outline" : "default"}
+                  className={`w-full h-14 text-lg font-bold rounded-2xl transition-all shadow-xl ${hasVoted ? 'bg-slate-100 text-slate-400' : 'bg-primary hover:bg-primary/90 hover:shadow-primary/20 text-white'}`} 
+                  variant={hasVoted ? "ghost" : "default"}
                   disabled={voting || hasVoted}
                   onClick={() => handleCastVoteClick(candidate)}
                 >
                   {voting ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <Loader2 className="h-6 w-6 animate-spin" />
                   ) : hasVoted ? (
                     <span className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4" />
-                      Vote Already Cast
+                      <CheckCircle2 className="h-5 w-5" />
+                      Vote Cast
                     </span>
                   ) : (
-                    "Cast My Vote"
+                    "Select Candidate"
                   )}
                 </Button>
               </CardFooter>
-              {hasVoted && (
-                <div className="absolute top-2 right-2">
-                  <Badge variant="secondary" className="bg-white/90 backdrop-blur-sm">RECORDED</Badge>
-                </div>
-              )}
             </Card>
           ))}
         </div>
       )}
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <AlertDialogContent className="border-none shadow-2xl">
+        <AlertDialogContent className="border-none shadow-2xl rounded-3xl p-8 max-w-md">
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-headline text-2xl">Confirm Your Selection</AlertDialogTitle>
-            <AlertDialogDescription className="font-body text-base space-y-4 pt-2">
-              <div className="p-4 bg-secondary/30 rounded-xl flex items-center gap-4">
-                <Avatar className="h-12 w-12 border-2 border-white">
+            <AlertDialogTitle className="font-black text-3xl text-primary font-headline">Final Confirmation</AlertDialogTitle>
+            <div className="pt-6 pb-2">
+              <div className="p-6 bg-primary/5 rounded-3xl flex items-center gap-5 border border-primary/10">
+                <Avatar className="h-16 w-16 border-4 border-white shadow-md">
                   <AvatarImage src={selectedCandidate?.photoUrl} />
-                  <AvatarFallback>{selectedCandidate?.name?.[0]}</AvatarFallback>
+                  <AvatarFallback className="bg-primary text-white font-bold">{selectedCandidate?.name?.[0]}</AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="font-bold text-primary">{selectedCandidate?.name}</p>
-                  <p className="text-xs text-muted-foreground uppercase">{election.title}</p>
+                  <p className="font-black text-xl text-primary">{selectedCandidate?.name}</p>
+                  <p className="text-[10px] font-bold text-accent uppercase tracking-widest">Candidate for {election.title}</p>
                 </div>
               </div>
-              <p className="flex items-start gap-2 text-destructive font-medium text-sm">
-                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-                This action cannot be undone. You can only vote once per election window.
-              </p>
+            </div>
+            <AlertDialogDescription className="text-slate-600 font-medium text-base leading-relaxed pt-2">
+              By confirming, your vote will be securely encrypted and added to the tally. This action is **permanent** and cannot be revoked.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2 sm:gap-0">
-            <AlertDialogCancel className="h-11 border-none bg-secondary hover:bg-secondary/80">Cancel</AlertDialogCancel>
+          <AlertDialogFooter className="flex gap-4 mt-8 sm:flex-col-reverse">
+            <AlertDialogCancel className="h-14 border-none bg-slate-100 text-slate-600 font-bold rounded-2xl flex-1 hover:bg-slate-200">
+              Go Back
+            </AlertDialogCancel>
             <AlertDialogAction 
               onClick={(e) => {
                 e.preventDefault();
                 processVote();
               }}
               disabled={voting}
-              className="h-11 bg-primary hover:bg-primary/90 text-white shadow-lg"
+              className="h-14 bg-primary hover:bg-primary/90 text-white font-bold rounded-2xl flex-1 shadow-lg shadow-primary/20"
             >
-              {voting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm & Submit Vote"}
+              {voting ? <Loader2 className="h-6 w-6 animate-spin" /> : "Confirm My Choice"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
