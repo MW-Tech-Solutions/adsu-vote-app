@@ -1,4 +1,3 @@
-
 "use client"
 
 import Link from 'next/link';
@@ -10,7 +9,6 @@ import {
   Users, 
   Settings, 
   BarChart3, 
-  ShieldAlert, 
   History, 
   Landmark, 
   LogOut,
@@ -29,7 +27,6 @@ const navItems = [
   { name: 'Candidates', href: '/dashboard/candidates', icon: Users },
   { name: 'Live Results', href: '/dashboard/results', icon: BarChart3 },
   { name: 'Analytics', href: '/dashboard/reports', icon: FileText, adminOnly: true },
-  { name: 'AI Monitoring', href: '/dashboard/anomalies', icon: ShieldAlert, adminOnly: true },
   { name: 'Security Audit', href: '/dashboard/audit', icon: History, adminOnly: true },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];
@@ -51,8 +48,8 @@ export function SidebarNav() {
           <ShieldCheck className="h-6 w-6 text-accent" />
         </div>
         <div>
-          <span className="text-xl font-bold font-headline tracking-tight block">AcadeVote</span>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-accent/80 leading-none">AI Intelligence</span>
+          <span className="text-xl font-bold font-headline tracking-tight block">ADSU Vote</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-accent/80 leading-none">Official System</span>
         </div>
       </div>
       

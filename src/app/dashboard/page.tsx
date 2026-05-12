@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Users, Vote, CheckCircle2, TrendingUp, AlertTriangle, ArrowRight } from 'lucide-react';
+import { Users, Vote, CheckCircle2, TrendingUp, AlertCircle, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 export default function DashboardPage() {
@@ -16,7 +16,7 @@ export default function DashboardPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">Dashboard Overview</h1>
-          <p className="text-muted-foreground font-body">Welcome back, Ahmed. Here is the latest election status.</p>
+          <p className="text-muted-foreground font-body">Welcome back. Here is the latest election status.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button asChild className="shadow-lg">
@@ -77,13 +77,13 @@ export default function DashboardPage() {
         <Card className="lg:col-span-3 border-none shadow-md bg-white">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="font-headline text-primary">Recent Notifications</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-accent" />
+            <AlertCircle className="h-4 w-4 text-accent" />
           </CardHeader>
           <CardContent className="space-y-4">
             {[
-              { title: "Anomaly Detected", desc: "Suspicious volume spike detected in Faculty of Science.", time: "2m ago", type: "alert" },
-              { title: "New Candidate Verified", desc: "Prof. John Doe has been approved for Dean position.", time: "45m ago", type: "info" },
-              { title: "Election Update", desc: "Voting time extended by 1 hour for remote centers.", time: "2h ago", type: "info" }
+              { title: "System Update", desc: "Voter roll verification completed for Faculty of Arts.", time: "10m ago", type: "info" },
+              { title: "New Candidate Verified", desc: "Prof. Ahmed Musa has been approved for Presidential role.", time: "45m ago", type: "info" },
+              { title: "Election Reminder", desc: "Voting time extended by 1 hour for remote centers.", time: "2h ago", type: "info" }
             ].map((item, i) => (
               <div key={i} className="flex gap-4 p-3 rounded-lg hover:bg-secondary/20 transition-colors cursor-pointer border border-transparent hover:border-border">
                 <div className={`mt-1 h-2 w-2 rounded-full shrink-0 ${item.type === 'alert' ? 'bg-destructive' : 'bg-accent'}`}></div>

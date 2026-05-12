@@ -16,7 +16,7 @@ export default function Home() {
         <div className="container flex h-16 items-center justify-between px-4 md:px-8 max-w-7xl mx-auto">
           <div className="flex items-center gap-2">
             <Landmark className="h-6 w-6 text-primary" />
-            <span className="text-xl font-bold tracking-tight text-primary font-headline">AcadeVote AI</span>
+            <span className="text-xl font-bold tracking-tight text-primary font-headline">ADSU Vote System</span>
           </div>
           <nav className="hidden md:flex items-center gap-6">
             <Link href="#features" className="text-sm font-medium hover:text-primary transition-colors">Features</Link>
@@ -35,9 +35,9 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        {/* Hero Section - Updated with requested background color #E6FFE6 */}
-        <section className="relative w-full py-16 md:py-24 bg-[#E6FFE6] overflow-hidden">
-          <div className="absolute inset-0 opacity-10">
+        {/* Hero Section - Reduced height and specific color */}
+        <section className="relative w-full py-10 md:py-12 bg-[#E6FFE6] overflow-hidden border-b">
+          <div className="absolute inset-0 opacity-5 pointer-events-none">
             <Image
               src={heroImg?.imageUrl || ''}
               alt="Background"
@@ -47,23 +47,23 @@ export default function Home() {
             />
           </div>
           <div className="container px-4 md:px-8 relative max-w-7xl mx-auto">
-            <div className="flex flex-col items-center space-y-8 text-center">
-              <div className="space-y-4">
-                <h1 className="text-4xl font-extrabold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl/none text-primary font-headline max-w-4xl mx-auto">
-                  Secure Academic Leadership <span className="text-accent">Elections</span>
+            <div className="flex flex-col items-center space-y-6 text-center">
+              <div className="space-y-3">
+                <h1 className="text-3xl font-extrabold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl text-primary font-headline max-w-3xl mx-auto">
+                  Secure Academic <span className="text-accent">Leadership Elections</span>
                 </h1>
-                <p className="mx-auto max-w-[700px] text-primary/80 md:text-xl font-body leading-relaxed">
-                  Empowering Adamawa State University with intelligent, transparent, and secure electronic voting for the next generation of leaders.
+                <p className="mx-auto max-w-[600px] text-primary/80 md:text-lg font-body leading-relaxed">
+                  The official secure voting portal for Adamawa State University. Transparent, immutable, and easy to use.
                 </p>
               </div>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button asChild size="lg" className="h-14 px-10 text-lg font-bold shadow-2xl">
+              <div className="flex flex-col sm:flex-row gap-4 pt-2">
+                <Button asChild size="lg" className="h-12 px-8 text-base font-bold shadow-xl">
                   <Link href="/register" className="flex items-center gap-2">
-                    Cast Your Vote Now <ArrowRight className="h-5 w-5" />
+                    Register Now <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline" className="h-14 px-10 text-lg text-primary border-primary hover:bg-primary/5 bg-transparent">
-                  <Link href="#features">Explore Features</Link>
+                <Button asChild size="lg" variant="outline" className="h-12 px-8 text-base text-primary border-primary hover:bg-primary/5 bg-transparent">
+                  <Link href="#features">Learn More</Link>
                 </Button>
               </div>
             </div>
@@ -71,27 +71,27 @@ export default function Home() {
         </section>
 
         {/* Features Section */}
-        <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-background">
+        <section id="features" className="w-full py-12 md:py-24 bg-background">
           <div className="container px-4 md:px-8 max-w-7xl mx-auto">
             <div className="text-center mb-16 space-y-4">
               <Badge variant="outline" className="border-primary text-primary px-4 py-1 rounded-full uppercase tracking-widest text-[10px] font-black">
                 Institutional Standard
               </Badge>
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl font-headline text-primary">Core Platform Features</h2>
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl font-headline text-primary">System Features</h2>
               <p className="mt-4 text-muted-foreground md:text-lg font-body max-w-2xl mx-auto">
-                Built with security and integrity at its core, AcadeVote AI provides a professional standard for university governance.
+                Built with security and integrity at its core, ADSU Vote System provides a professional standard for university governance.
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {[
                 {
                   title: "Secure Authentication",
-                  description: "Robust role-based access for voters and admins using military-grade encryption.",
+                  description: "Robust role-based access for voters and admins using advanced encryption protocols.",
                   icon: Fingerprint
                 },
                 {
-                  title: "AI-Powered Monitoring",
-                  description: "Advanced anomaly detection to identify and prevent fraudulent voting patterns in real-time.",
+                  title: "Continuous Monitoring",
+                  description: "Proactive patterns monitoring to identify and prevent irregularities in real-time.",
                   icon: ShieldCheck
                 },
                 {
@@ -137,7 +137,7 @@ export default function Home() {
           <div className="flex flex-col items-center md:items-start gap-4">
             <div className="flex items-center gap-2">
               <Landmark className="h-6 w-6 text-accent" />
-              <span className="text-xl font-bold font-headline">AcadeVote AI</span>
+              <span className="text-xl font-bold font-headline">ADSU Vote System</span>
             </div>
             <p className="text-sm text-white/60 font-body max-w-xs text-center md:text-left">
               The official electronic voting platform of Adamawa State University, ensuring integrity in academic leadership.

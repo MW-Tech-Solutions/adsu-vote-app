@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -29,7 +28,7 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: "Login successful",
-        description: "Welcome back to AcadeVote AI.",
+        description: "Welcome back to ADSU Vote System.",
       });
       router.push('/dashboard');
     } catch (error: any) {
@@ -49,10 +48,10 @@ export default function LoginPage() {
         <div className="flex flex-col items-center text-center space-y-2">
           <Link href="/" className="flex items-center gap-2 mb-4">
             <Landmark className="h-10 w-10 text-primary" />
-            <span className="text-3xl font-bold text-primary font-headline">AcadeVote AI</span>
+            <span className="text-3xl font-bold text-primary font-headline">ADSU Vote</span>
           </Link>
           <h1 className="text-2xl font-bold text-primary font-headline">Welcome Back</h1>
-          <p className="text-muted-foreground font-body">Sign in to participate in the leadership election</p>
+          <p className="text-muted-foreground font-body">Sign in to the official university portal</p>
         </div>
 
         <Card className="shadow-2xl border-none">
@@ -84,10 +83,6 @@ export default function LoginPage() {
             </CardFooter>
           </form>
         </Card>
-        
-        <p className="text-center text-xs text-muted-foreground font-body">
-          For technical assistance, please contact the ICT Support Center.
-        </p>
       </div>
     </div>
   );

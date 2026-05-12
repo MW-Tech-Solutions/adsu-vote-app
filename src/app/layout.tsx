@@ -4,8 +4,8 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'AcadeVote AI - Intelligent Academic Voting',
-  description: 'A secure, intelligent electronic voting system for academic leadership elections at Adamawa State University.',
+  title: 'ADSU Vote System - Secure Academic Voting',
+  description: 'A secure electronic voting system for academic leadership elections at Adamawa State University.',
 };
 
 export default function RootLayout({
