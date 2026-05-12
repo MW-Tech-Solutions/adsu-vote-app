@@ -16,8 +16,10 @@ service cloud.firestore {
     }
 
     // Users can read their own profile, admins can read all
+    // Authenticated users are allowed to list users to see the total voter count on the dashboard
     match /users/{userId} {
-      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow get: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAuthenticated(); 
       allow write: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
     }
 
@@ -38,6 +40,7 @@ service cloud.firestore {
     }
 
     // Votes collection
+    // Votes are anonymized (no voterId), so listing is safe for stats
     match /votes/{voteId} {
       allow create: if isAuthenticated() && 
         !exists(/databases/$(database)/documents/voterTracking/$(request.auth.uid + "_" + request.resource.data.electionId));
