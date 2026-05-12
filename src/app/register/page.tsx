@@ -19,6 +19,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [fileNumber, setFileNumber] = useState('');
   const [role, setRole] = useState('voter');
   const [loading, setLoading] = useState(false);
   const auth = useAuth();
@@ -40,6 +41,7 @@ export default function RegisterPage() {
       await setDoc(doc(db, 'users', user.uid), {
         email: email.toLowerCase(),
         name,
+        fileNumber,
         role: finalRole,
         createdAt: new Date().toISOString(),
       });
@@ -82,6 +84,10 @@ export default function RegisterPage() {
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
                 <Input id="name" placeholder="Bilkisu Mohammed" value={name} onChange={(e) => setName(e.target.value)} required />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="fileNumber">File Number</Label>
+                <Input id="fileNumber" placeholder="ADSU/FILE/2024/001" value={fileNumber} onChange={(e) => setFileNumber(e.target.value)} required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>

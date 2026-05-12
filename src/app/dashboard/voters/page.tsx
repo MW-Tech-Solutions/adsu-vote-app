@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search, UsersRound, Mail, UserCheck, ShieldCheck, Download } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from '@/hooks/use-toast';
 
 export default function VotersPage() {
   const db = useFirestore();
@@ -25,11 +26,11 @@ export default function VotersPage() {
 
   const filteredVoters = voters?.filter(v => 
     v.name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    v.email?.toLowerCase().includes(searchTerm.toLowerCase())
+    v.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    v.fileNumber?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleExport = () => {
-    // Placeholder for Excel/CSV export
     toast({
       title: "Export Initiated",
       description: "Voter roll is being prepared for download.",
@@ -59,7 +60,7 @@ export default function VotersPage() {
             <div className="relative w-full sm:w-72">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input 
-                placeholder="Search by name or email..." 
+                placeholder="Search by name, email, or file number..." 
                 className="pl-10"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -72,6 +73,7 @@ export default function VotersPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Full Name</TableHead>
+                <TableHead>File Number</TableHead>
                 <TableHead>Email Address</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead>Registration Date</TableHead>
@@ -82,12 +84,12 @@ export default function VotersPage() {
               {loading ? (
                 [1, 2, 3, 4, 5].map(i => (
                   <TableRow key={i}>
-                    <TableCell colSpan={5} className="h-12 animate-pulse bg-secondary/20 rounded-lg m-2"></TableCell>
+                    <TableCell colSpan={6} className="h-12 animate-pulse bg-secondary/20 rounded-lg m-2"></TableCell>
                   </TableRow>
                 ))
               ) : filteredVoters?.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-12 text-muted-foreground">
+                  <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
                     No voters found matching your search.
                   </TableCell>
                 </TableRow>
@@ -95,6 +97,7 @@ export default function VotersPage() {
                 filteredVoters?.map((voter) => (
                   <TableRow key={voter.id} className="hover:bg-secondary/10 transition-colors">
                     <TableCell className="font-medium">{voter.name}</TableCell>
+                    <TableCell className="font-mono text-xs">{voter.fileNumber || 'N/A'}</TableCell>
                     <TableCell className="text-muted-foreground">{voter.email}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className="capitalize">
@@ -120,5 +123,3 @@ export default function VotersPage() {
     </div>
   );
 }
-
-import { toast } from '@/hooks/use-toast';

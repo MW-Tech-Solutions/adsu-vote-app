@@ -61,8 +61,8 @@ export default function SettingsPage() {
                   <Input defaultValue={userData?.name || 'Bilkisu Mohammed'} />
                 </div>
                 <div className="space-y-2">
-                  <Label>Academic ID / Matric No.</Label>
-                  <Input defaultValue="ADSU/ICT/2024/001" disabled />
+                  <Label>File Number</Label>
+                  <Input defaultValue={userData?.fileNumber || 'ADSU/FILE/2024/001'} disabled />
                 </div>
                 <div className="space-y-2">
                   <Label>Email Address</Label>
