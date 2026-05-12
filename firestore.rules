@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -6,42 +7,59 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Allow users to read and write their own profile
-    match /users/{userId} {
-      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+    // Helper to check if user is an admin
+    function isAdmin() {
+      return isAuthenticated() && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'election_admin' ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'super_admin'
+      );
     }
 
-    // Allow authenticated users to read elections and related data
+    // Users can read their own profile, admins can read all
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Elections and subcollections
     match /elections/{electionId} {
       allow read: if isAuthenticated();
-      // Allow creation/updates for now; in production, this should be restricted to admin roles
-      allow write: if isAuthenticated();
+      allow write: if isAdmin();
       
       match /positions/{positionId} {
         allow read: if isAuthenticated();
-        allow write: if isAuthenticated();
+        allow write: if isAdmin();
       }
       
       match /candidates/{candidateId} {
         allow read: if isAuthenticated();
-        allow write: if isAuthenticated();
+        allow write: if isAdmin();
       }
     }
 
     // Votes collection
     match /votes/{voteId} {
-      allow create: if isAuthenticated();
+      allow create: if isAuthenticated() && 
+        !exists(/databases/$(database)/documents/voterTracking/$(request.auth.uid + "_" + request.resource.data.electionId));
       allow read: if isAuthenticated();
     }
 
     // Voter tracking to prevent double voting
     match /voterTracking/{trackingId} {
-      allow read, write: if isAuthenticated();
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && trackingId == request.auth.uid + "_" + request.resource.data.electionId;
+      allow update: if false; // Immutable tracking
     }
 
-    // Audit logs
+    // Audit logs - Admins can read, anyone authenticated can create (for automated logging)
     match /auditLogs/{logId} {
-      allow create, read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow read: if isAdmin();
+    }
+    
+    // Support collectionGroup for candidates
+    match /{path=**}/candidates/{candidateId} {
+      allow read: if isAuthenticated();
     }
   }
 }

@@ -4,10 +4,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { useAuth, useFirestore } from '@/firebase';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@//components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -34,16 +34,19 @@ export default function RegisterPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
+      // Special logic for designated admin email
+      const finalRole = email.toLowerCase() === 'muhd.maher4u@gmail.com' ? 'election_admin' : role;
+
       await setDoc(doc(db, 'users', user.uid), {
-        email,
+        email: email.toLowerCase(),
         name,
-        role,
+        role: finalRole,
         createdAt: new Date().toISOString(),
       });
 
       toast({
         title: "Registration successful!",
-        description: "Welcome to AcadeVote AI.",
+        description: `Welcome to ADSU Vote System. Account created as ${finalRole.replace('_', ' ')}.`,
       });
       router.push('/dashboard');
     } catch (error: any) {
@@ -63,10 +66,10 @@ export default function RegisterPage() {
         <div className="flex flex-col items-center text-center space-y-2">
           <Link href="/" className="flex items-center gap-2 mb-4">
             <Landmark className="h-10 w-10 text-primary" />
-            <span className="text-3xl font-bold text-primary font-headline">AcadeVote AI</span>
+            <span className="text-3xl font-bold text-primary font-headline">ADSU Vote</span>
           </Link>
           <h1 className="text-2xl font-bold text-primary font-headline">Create Account</h1>
-          <p className="text-muted-foreground font-body">Join the university voting platform</p>
+          <p className="text-muted-foreground font-body">Join the official university voting portal</p>
         </div>
 
         <Card className="shadow-2xl border-none">
