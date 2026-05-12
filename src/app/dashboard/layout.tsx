@@ -5,7 +5,7 @@ import { UserNav } from '@/components/dashboard/user-nav';
 import { Bell, Search, Menu, LayoutDashboard } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/toaster';
 
@@ -36,6 +36,10 @@ export default function DashboardLayout({
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="p-0 border-none w-72">
+                  <SheetHeader className="sr-only">
+                    <SheetTitle>Navigation Menu</SheetTitle>
+                    <SheetDescription>Access dashboard sections and settings.</SheetDescription>
+                  </SheetHeader>
                   <SidebarNav />
                 </SheetContent>
               </Sheet>
