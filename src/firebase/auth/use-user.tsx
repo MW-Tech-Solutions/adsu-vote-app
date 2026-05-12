@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -14,6 +15,8 @@ interface UserData {
   role: UserRole;
   name: string;
   fileNumber?: string;
+  facultyId?: string;
+  departmentId?: string;
   createdAt: string;
 }
 
@@ -80,6 +83,8 @@ export function useUser() {
     role: userData?.role,
     isAdmin,
     isSuperAdmin,
-    isCandidate
+    isCandidate,
+    facultyId: userData?.facultyId,
+    departmentId: userData?.departmentId
   };
 }

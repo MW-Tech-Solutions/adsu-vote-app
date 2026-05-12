@@ -1,19 +1,21 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
-import { useAuth, useFirestore } from '@/firebase';
+import { doc, setDoc, collection, query, orderBy } from 'firebase/firestore';
+import { useAuth, useFirestore, useCollection } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Landmark, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from '@/hooks/use-toast';
+import { useMemoFirebase } from '@/firebase/use-memo-firebase';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -21,14 +23,38 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [fileNumber, setFileNumber] = useState('');
   const [role, setRole] = useState('voter');
+  const [facultyId, setFacultyId] = useState('');
+  const [departmentId, setDepartmentId] = useState('');
   const [loading, setLoading] = useState(false);
+  
   const auth = useAuth();
   const db = useFirestore();
   const router = useRouter();
 
+  // Fetch Faculties
+  const facultiesQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'faculties'), orderBy('name'));
+  }, [db]);
+  const { data: faculties } = useCollection(facultiesQuery);
+
+  // Fetch Departments
+  const departmentsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'departments'), orderBy('name'));
+  }, [db]);
+  const { data: allDepartments } = useCollection(departmentsQuery);
+
+  // Filtered departments based on selected faculty
+  const filteredDepartments = allDepartments?.filter(d => d.facultyId === facultyId) || [];
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth || !db) return;
+    if (!facultyId || !departmentId) {
+      toast({ variant: "destructive", title: "Missing Information", description: "Please select your faculty and department." });
+      return;
+    }
 
     setLoading(true);
     try {
@@ -43,6 +69,8 @@ export default function RegisterPage() {
         name,
         fileNumber,
         role: finalRole,
+        facultyId,
+        departmentId,
         createdAt: new Date().toISOString(),
       });
 
@@ -63,7 +91,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-background p-4">
+    <div className="min-h-screen w-full flex items-center justify-center bg-background p-4 py-12">
       <div className="w-full max-w-md space-y-8">
         <div className="flex flex-col items-center text-center space-y-2">
           <Link href="/" className="flex items-center gap-2 mb-4">
@@ -78,21 +106,59 @@ export default function RegisterPage() {
           <form onSubmit={handleRegister}>
             <CardHeader>
               <CardTitle className="text-xl font-headline">Registration Details</CardTitle>
-              <CardDescription className="font-body">All fields are required</CardDescription>
+              <CardDescription className="font-body">All fields are required for academic scoping</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
                 <Input id="name" placeholder="Bilkisu Mohammed" value={name} onChange={(e) => setName(e.target.value)} required />
               </div>
+              
               <div className="space-y-2">
                 <Label htmlFor="fileNumber">File Number</Label>
                 <Input id="fileNumber" placeholder="ADSU/FILE/2024/001" value={fileNumber} onChange={(e) => setFileNumber(e.target.value)} required />
               </div>
+
+              <div className="grid grid-cols-1 gap-4">
+                <div className="space-y-2">
+                  <Label>Faculty</Label>
+                  <Select onValueChange={(val) => { setFacultyId(val); setDepartmentId(''); }} required>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select Faculty" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {faculties?.map(f => (
+                        <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label>Department</Label>
+                  <Select 
+                    value={departmentId} 
+                    onValueChange={setDepartmentId} 
+                    disabled={!facultyId} 
+                    required
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={facultyId ? "Select Department" : "Choose Faculty First"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {filteredDepartments.map(d => (
+                        <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
                 <Input id="email" type="email" placeholder="bilkisu@adsu.edu.ng" value={email} onChange={(e) => setEmail(e.target.value)} required />
               </div>
+              
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                 <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
