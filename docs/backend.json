@@ -1,0 +1,109 @@
+
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Base user entity for authentication and profile management.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["voter", "election_admin", "super_admin", "results_viewer"] },
+        "name": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role"]
+    },
+    "Election": {
+      "title": "Election",
+      "description": "Represents an active or upcoming election event.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "endDate": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["draft", "active", "completed", "cancelled"] },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["title", "startDate", "endDate", "status"]
+    },
+    "Position": {
+      "title": "Election Position",
+      "description": "A specific role being contested in an election (e.g., President).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["title"]
+    },
+    "Candidate": {
+      "title": "Candidate",
+      "description": "A participant running for a specific position in an election.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "positionId": { "type": "string" },
+        "manifesto": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "voteCount": { "type": "number" }
+      },
+      "required": ["name", "positionId"]
+    },
+    "Vote": {
+      "title": "Vote Record",
+      "description": "A single cast vote. Note: Anonymous storage recommended via separate tracking.",
+      "type": "object",
+      "properties": {
+        "electionId": { "type": "string" },
+        "candidateId": { "type": "string" },
+        "positionId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["electionId", "candidateId", "positionId"]
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "Record of system activities for security monitoring.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string" },
+        "performedBy": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "details": { "type": "string" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["email/password"]
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "#/entities/User",
+      "description": "User profile data."
+    },
+    "/elections/{electionId}": {
+      "schema": "#/entities/Election",
+      "description": "Collection of election events."
+    },
+    "/elections/{electionId}/positions/{positionId}": {
+      "schema": "#/entities/Position",
+      "description": "Contested positions within an election."
+    },
+    "/elections/{electionId}/candidates/{candidateId}": {
+      "schema": "#/entities/Candidate",
+      "description": "Candidates registered for an election."
+    },
+    "/votes/{voteId}": {
+      "schema": "#/entities/Vote",
+      "description": "Casted votes collection."
+    },
+    "/voterTracking/{voterElectionId}": {
+      "schema": { "type": "object", "properties": { "voted": { "type": "boolean" } } },
+      "description": "Mapping of voterId_electionId to prevent duplicate voting."
+    },
+    "/auditLogs/{logId}": {
+      "schema": "#/entities/AuditLog",
+      "description": "System-wide audit logs."
+    }
+  }
+}

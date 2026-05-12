@@ -1,0 +1,122 @@
+
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { useAuth, useFirestore } from '@/firebase';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Landmark, Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { toast } from '@/hooks/use-toast';
+
+export default function RegisterPage() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [role, setRole] = useState('voter');
+  const [loading, setLoading] = useState(false);
+  const auth = useAuth();
+  const db = useFirestore();
+  const router = useRouter();
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth || !db) return;
+
+    setLoading(true);
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      await setDoc(doc(db, 'users', user.uid), {
+        email,
+        name,
+        role,
+        createdAt: new Date().toISOString(),
+      });
+
+      toast({
+        title: "Registration successful!",
+        description: "Welcome to AcadeVote AI.",
+      });
+      router.push('/dashboard');
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Registration failed",
+        description: error.message,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen w-full flex items-center justify-center bg-background p-4">
+      <div className="w-full max-w-md space-y-8">
+        <div className="flex flex-col items-center text-center space-y-2">
+          <Link href="/" className="flex items-center gap-2 mb-4">
+            <Landmark className="h-10 w-10 text-primary" />
+            <span className="text-3xl font-bold text-primary font-headline">AcadeVote AI</span>
+          </Link>
+          <h1 className="text-2xl font-bold text-primary font-headline">Create Account</h1>
+          <p className="text-muted-foreground font-body">Join the university voting platform</p>
+        </div>
+
+        <Card className="shadow-2xl border-none">
+          <form onSubmit={handleRegister}>
+            <CardHeader>
+              <CardTitle className="text-xl font-headline">Registration Details</CardTitle>
+              <CardDescription className="font-body">All fields are required</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="name">Full Name</Label>
+                <Input id="name" placeholder="John Doe" value={name} onChange={(e) => setName(e.target.value)} required />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">Email Address</Label>
+                <Input id="email" type="email" placeholder="john@adsu.edu.ng" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              </div>
+              
+              <div className="space-y-3 pt-2">
+                <Label className="font-medium text-sm">Register As</Label>
+                <RadioGroup value={role} onValueChange={setRole} className="flex flex-col space-y-1">
+                  <div className="flex items-center space-x-2 rounded-lg border p-3 hover:bg-secondary/20 transition-colors">
+                    <RadioGroupItem value="voter" id="voter-reg" />
+                    <Label htmlFor="voter-reg" className="flex-1 cursor-pointer font-medium">Voter</Label>
+                  </div>
+                  <div className="flex items-center space-x-2 rounded-lg border p-3 hover:bg-secondary/20 transition-colors">
+                    <RadioGroupItem value="election_admin" id="admin-reg" />
+                    <Label htmlFor="admin-reg" className="flex-1 cursor-pointer font-medium">Election Administrator</Label>
+                  </div>
+                </RadioGroup>
+              </div>
+            </CardContent>
+            <CardFooter className="flex flex-col space-y-4">
+              <Button type="submit" className="w-full h-11 text-base font-semibold" disabled={loading}>
+                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Register Now'}
+              </Button>
+              <div className="text-center text-sm font-body">
+                Already have an account?{' '}
+                <Link href="/login" className="text-primary font-semibold hover:underline">
+                  Sign In
+                </Link>
+              </div>
+            </CardFooter>
+          </form>
+        </Card>
+      </div>
+    </div>
+  );
+}
