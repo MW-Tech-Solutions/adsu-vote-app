@@ -23,12 +23,14 @@ service cloud.firestore {
     }
 
     match /faculties/{facultyId} {
-      allow read: if isAuthenticated();
+      // Allow public read for registration purposes
+      allow read: if true;
       allow write: if isSuperAdmin();
     }
 
     match /departments/{deptId} {
-      allow read: if isAuthenticated();
+      // Allow public read for registration purposes
+      allow read: if true;
       allow write: if isSuperAdmin();
     }
 
@@ -46,6 +48,7 @@ service cloud.firestore {
       allow create: if isAuthenticated() && 
         !exists(/databases/$(database)/documents/voterTracking/$(request.auth.uid + "_" + request.resource.data.electionId));
       allow read: if isAuthenticated();
+      allow list: if isAuthenticated();
     }
 
     match /voterTracking/{trackingId} {

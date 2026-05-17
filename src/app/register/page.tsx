@@ -31,14 +31,14 @@ export default function RegisterPage() {
   const db = useFirestore();
   const router = useRouter();
 
-  // Fetch Faculties
+  // Fetch All Faculties
   const facultiesQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'faculties'), orderBy('name'));
   }, [db]);
   const { data: faculties } = useCollection(facultiesQuery);
 
-  // Fetch Departments
+  // Fetch All Departments
   const departmentsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'departments'), orderBy('name'));
