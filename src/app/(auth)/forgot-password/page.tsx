@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
         <div className="flex flex-col items-center text-center space-y-2">
           <Link href="/" className="flex items-center gap-2 mb-4">
             <Landmark className="h-10 w-10 text-primary" />
-            <span className="text-3xl font-bold text-primary font-headline">AcadeVote AI</span>
+            <span className="text-3xl font-bold text-primary font-headline">ADSU Vote</span>
           </Link>
           <h1 className="text-2xl font-bold text-primary font-headline">Reset Password</h1>
           <p className="text-muted-foreground font-body">Enter your email to receive a recovery link</p>
@@ -63,7 +63,7 @@ export default function ForgotPasswordPage() {
                 <Input 
                   id="email" 
                   type="email" 
-                  placeholder="name@adsu.edu.ng" 
+                  placeholder="bilkisu@adsu.edu.ng" 
                   value={email} 
                   onChange={(e) => setEmail(e.target.value)} 
                   required 

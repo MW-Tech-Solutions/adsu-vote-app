@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { 
   LayoutDashboard, 
-  Vote, 
   Users, 
   Settings, 
   BarChart3, 
@@ -30,7 +29,7 @@ const navItems = [
   { name: 'Candidates', href: '/dashboard/candidates', icon: Users },
   { name: 'Live Results', href: '/dashboard/results', icon: BarChart3 },
   { name: 'Analytics', href: '/dashboard/reports', icon: FileText, adminOnly: true },
-  { name: 'Security Audit', href: '/dashboard/audit', icon: History, adminOnly: true },
+  { name: 'Audit Logs', href: '/dashboard/audit', icon: History, adminOnly: true },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];
 
